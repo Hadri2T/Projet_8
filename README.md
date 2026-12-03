@@ -337,7 +337,7 @@ Une variable est en dérive à partir de 0,1.
 | Dérive des scores | 0,04 ✅ | 0,44 🚨 |
 | Taux de refus (référence : 30,3 %) | 29,3 % ✅ | 47,2 % 🚨 |
 
-- **Période 1** : il y a une dérive naturelle sur `PAYMENT_RATE` et sur les montants, car le jeu de test Kaggle ne contient presque pas de crédits renouvelables. Elle n'a aucun effet sur les scores.
+- **Période 1** : il y a une dérive naturelle sur `PAYMENT_RATE` et sur les montants : les clients du jeu de test Kaggle ont des prêts plus courts (part du crédit remboursée chaque année : médiane 0,058 contre 0,050) et presque pas de crédits renouvelables. Elle n'a aucun effet sur les scores.
 - **Période 2** : la campagne simulée est détectée à la fois sur les entrées, sur les scores et sur le taux de refus.
 - **La latence** dépasse le seuil dans les deux périodes. La cause : 8 requêtes simultanées sur l'offre gratuite de Render, qui ne dispose que de 0,1 CPU. Le modèle représente 95 % du temps de réponse, et le débit plafonne à environ 1,7 appel par seconde. C'est l'objet de l'étape d'optimisation.
 
