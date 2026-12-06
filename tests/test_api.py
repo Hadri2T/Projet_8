@@ -148,3 +148,19 @@ def test_erreur_du_modele_renvoie_500(api, client_exemple, monkeypatch):
     response = api.post("/predict", json=client_exemple)
     assert response.status_code == 500
     assert "modèle indisponible" in response.json()["detail"]
+
+
+# ---------------------------------------------------------------------------
+# Clé d'API : quand une clé est configurée, /predict exige l'en-tête X-API-Key
+# ---------------------------------------------------------------------------
+
+def test_cle_absente_ou_fausse(api, client_exemple, monkeypatch):
+    monkeypatch.setattr("src.api.API_KEY", "secret-test")
+    assert api.post("/predict", json=client_exemple).status_code == 401
+    assert api.post("/predict", json=client_exemple, headers={"X-API-Key": "faux"}).status_code == 401
+
+
+def test_bonne_cle(api, client_exemple, monkeypatch):
+    monkeypatch.setattr("src.api.API_KEY", "secret-test")
+    response = api.post("/predict", json=client_exemple, headers={"X-API-Key": "secret-test"})
+    assert response.status_code == 200

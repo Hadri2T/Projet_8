@@ -83,6 +83,8 @@ uvicorn src.api:app --reload --env-file .env
 
 La documentation interactive (Swagger) est disponible sur http://127.0.0.1:8000/docs. Le client d'exemple y est pré-rempli : il suffit de cliquer sur *Try it out* puis *Execute*.
 
+**Clé d'API** : si la variable d'environnement `API_KEY` est définie (c'est le cas sur Render), `/predict` exige cette clé dans l'en-tête `X-API-Key`, sinon il répond 401. Dans Swagger, cliquer sur *Authorize* et saisir la clé. Avec curl, ajouter `-H "X-API-Key: <clé>"`. Sans variable `API_KEY` (poste local, tests), l'API reste ouverte.
+
 | Route | Méthode | Rôle |
 |---|---|---|
 | `/` | GET | Message d'accueil |

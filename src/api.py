@@ -9,15 +9,17 @@ Documentation interactive (Swagger) : http://127.0.0.1:8000/docs
 import json
 import logging
 import os
+import secrets
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request, Security
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, ConfigDict, Field, create_model
 from starlette.background import BackgroundTask
 
@@ -127,7 +129,21 @@ def health():
     return {"status": "ok", "version_api": VERSION, "version_modele": MODEL_VERSION}
 
 
-@app.post("/predict", response_model=Prediction)
+# Clé d'API (mot de passe) : lue dans la variable d'environnement API_KEY, définie sur Render.
+# Sans cette variable (tests, CI, poste local), l'API reste ouverte.
+API_KEY = os.getenv("API_KEY")
+# Swagger affiche un bouton "Authorize" pour saisir la clé, envoyée dans l'en-tête X-API-Key
+en_tete_cle = APIKeyHeader(name="X-API-Key", auto_error=False)
+
+
+def verifier_cle(cle: Optional[str] = Security(en_tete_cle)):
+    """Refuse l'appel (401) si une clé est configurée et que la clé reçue est absente ou fausse."""
+    # compare_digest : comparaison en temps constant, pour ne pas laisser deviner la clé caractère par caractère
+    if API_KEY and not secrets.compare_digest(cle or "", API_KEY):
+        raise HTTPException(status_code=401, detail="Clé d'API manquante ou invalide (en-tête X-API-Key).")
+
+
+@app.post("/predict", response_model=Prediction, dependencies=[Depends(verifier_cle)])
 def predict_client(client: Client, request: Request):
     """Score un client : les données sont validées par Pydantic avant d'arriver ici."""
     donnees = client.model_dump()
